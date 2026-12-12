@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
+import { useRouter } from "next/navigation";
 import { toast } from "react-toastify";
 import { AccountTypeSelector } from "@/components/auth/AccountTypeSelector";
 import { GoogleSignUpButton } from "@/components/auth/GoogleSignUpButton";
@@ -14,6 +15,7 @@ import {
   INITIAL_REGISTER_VALUES,
   PASSWORD_MIN_LENGTH
 } from "@/constants/auth";
+import { authClient } from "@/lib/auth/auth-client";
 import type { AccountType, RegisterFormErrors, RegisterFormValues } from "@/types/auth";
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -62,14 +64,20 @@ export function RegisterForm() {
   const [values, setValues] = useState<RegisterFormValues>(INITIAL_REGISTER_VALUES);
   const [errors, setErrors] = useState<RegisterFormErrors>({});
   const [accountType, setAccountType] = useState<AccountType>("patient");
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const router = useRouter();
 
   function updateField(field: keyof RegisterFormValues, value: string) {
     setValues((current) => ({ ...current, [field]: value }));
     setErrors((current) => ({ ...current, [field]: undefined }));
   }
 
-  function handleSubmit(event: FormEvent<HTMLFormElement>) {
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+
+    if (isSubmitting) {
+      return;
+    }
 
     const nextErrors = validateRegisterForm(values);
     setErrors(nextErrors);
@@ -79,8 +87,36 @@ export function RegisterForm() {
       return;
     }
 
-    // Backend account creation is intentionally out of scope for this task.
-    toast.success("Details look good. Account creation will be connected later.");
+    setIsSubmitting(true);
+
+    try {
+      // Better Auth currently creates the auth user only. Phone and account
+      // type are collected for the profile step, which the API does not expose yet.
+      const { error } = await authClient.signUp.email({
+        email: values.email.trim(),
+        password: values.password,
+        name: values.fullName.trim()
+      });
+
+      if (error) {
+        const message = error.message || "Could not create your account.";
+        if (/already exists/i.test(message)) {
+          setErrors((current) => ({
+            ...current,
+            email: "An account with this email already exists."
+          }));
+        }
+        toast.error(message);
+        return;
+      }
+
+      toast.success("Account created successfully.");
+      router.push("/");
+    } catch {
+      toast.error("Could not reach the authentication service. Try again.");
+    } finally {
+      setIsSubmitting(false);
+    }
   }
 
   const accountLabel =
@@ -88,7 +124,7 @@ export function RegisterForm() {
 
   return (
     <form onSubmit={handleSubmit} noValidate className="space-y-5">
-      <AccountTypeSelector value={accountType} onChange={setAccountType} />
+      <AccountTypeSelector value={accountType} onChange={setAccountType} disabled={isSubmitting} />
 
       <div className="space-y-2">
         <Label htmlFor="fullName">Full name</Label>
@@ -165,8 +201,13 @@ export function RegisterForm() {
 
       <VerificationNotice />
 
-      <Button type="submit" size="lg" className="h-11 w-full text-sm font-semibold">
-        Create {accountLabel} Account
+      <Button
+        type="submit"
+        size="lg"
+        className="h-11 w-full text-sm font-semibold"
+        disabled={isSubmitting}
+      >
+        {isSubmitting ? "Creating account..." : `Create ${accountLabel} Account`}
       </Button>
 
       <div className="relative text-center">
