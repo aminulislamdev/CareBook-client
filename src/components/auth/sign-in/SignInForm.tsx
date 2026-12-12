@@ -2,6 +2,7 @@
 
 import { useState, type FormEvent } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { toast } from "react-toastify";
 import { GoogleSignInButton } from "@/components/auth/sign-in/GoogleSignInButton";
 import { RememberMe } from "@/components/auth/sign-in/RememberMe";
@@ -9,6 +10,7 @@ import { PasswordInput } from "@/components/shared/PasswordInput";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { authClient } from "@/lib/auth/auth-client";
 
 type SignInFormErrors = {
   email?: string;
@@ -37,9 +39,15 @@ export function SignInForm() {
   const [password, setPassword] = useState("");
   const [rememberMe, setRememberMe] = useState(false);
   const [errors, setErrors] = useState<SignInFormErrors>({});
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const router = useRouter();
 
-  function handleSubmit(event: FormEvent<HTMLFormElement>) {
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+
+    if (isSubmitting) {
+      return;
+    }
 
     const nextErrors = validateSignInForm({ email, password });
     setErrors(nextErrors);
@@ -49,8 +57,31 @@ export function SignInForm() {
       return;
     }
 
-    // Backend authentication is intentionally out of scope for this task.
-    toast.success("Details look good. Authentication will be connected later.");
+    setIsSubmitting(true);
+
+    try {
+      const { error } = await authClient.signIn.email({
+        email: email.trim(),
+        password,
+        rememberMe
+      });
+
+      if (error) {
+        const message = error.message || "Could not sign you in.";
+        if (/invalid|credentials/i.test(message)) {
+          setErrors({ password: "Incorrect email or password." });
+        }
+        toast.error(message);
+        return;
+      }
+
+      toast.success("Signed in successfully.");
+      router.push("/");
+    } catch {
+      toast.error("Could not reach the authentication service. Try again.");
+    } finally {
+      setIsSubmitting(false);
+    }
   }
 
   return (
@@ -110,10 +141,19 @@ export function SignInForm() {
         ) : null}
       </div>
 
-      <RememberMe checked={rememberMe} onCheckedChange={setRememberMe} />
+      <RememberMe
+        checked={rememberMe}
+        onCheckedChange={setRememberMe}
+        disabled={isSubmitting}
+      />
 
-      <Button type="submit" size="lg" className="h-11 w-full text-sm font-semibold">
-        Sign in
+      <Button
+        type="submit"
+        size="lg"
+        className="h-11 w-full text-sm font-semibold"
+        disabled={isSubmitting}
+      >
+        {isSubmitting ? "Signing in..." : "Sign in"}
       </Button>
 
       <div className="relative text-center">
