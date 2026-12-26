@@ -4,8 +4,7 @@ import { useState, type FormEvent } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { toast } from "react-toastify";
-import { GoogleSignInButton } from "@/components/auth/sign-in/GoogleSignInButton";
-import { RememberMe } from "@/components/auth/sign-in/RememberMe";
+import { RememberMe } from "@/components/auth/RememberMe";
 import { PasswordInput } from "@/components/shared/PasswordInput";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -76,7 +75,12 @@ export function SignInForm() {
       }
 
       toast.success("Signed in successfully.");
-      router.push("/");
+      const returnTo = new URLSearchParams(window.location.search).get("returnTo");
+      router.push(
+        returnTo !== null && returnTo.startsWith("/") && !returnTo.startsWith("//")
+          ? returnTo
+          : "/"
+      );
     } catch {
       toast.error("Could not reach the authentication service. Try again.");
     } finally {
@@ -163,7 +167,6 @@ export function SignInForm() {
         </span>
       </div>
 
-      <GoogleSignInButton />
 
       <p className="text-center text-sm text-muted-foreground">
         New to ForCareBook?{" "}

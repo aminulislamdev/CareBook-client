@@ -118,7 +118,6 @@ export function AccountMenu({ variant = "avatar" }: { variant?: "avatar" | "menu
           >
             Dashboard
           </Link>
-          {/* TODO(UR-ACCT-01): link to the real /account settings page. */}
           <Link
             href="/account"
             onClick={() => setOpen(false)}

@@ -4,7 +4,6 @@ import { useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "react-toastify";
 import { AccountTypeSelector } from "@/components/auth/AccountTypeSelector";
-import { GoogleSignUpButton } from "@/components/auth/GoogleSignUpButton";
 import { VerificationNotice } from "@/components/auth/VerificationNotice";
 import { PasswordInput } from "@/components/shared/PasswordInput";
 import { Button } from "@/components/ui/button";
@@ -90,13 +89,13 @@ export function RegisterForm() {
     setIsSubmitting(true);
 
     try {
-      // Better Auth currently creates the auth user only. Phone and account
-      // type are collected for the profile step, which the API does not expose yet.
       const { error } = await authClient.signUp.email({
         email: values.email.trim(),
         password: values.password,
-        name: values.fullName.trim()
-      });
+        name: values.fullName.trim(),
+        phone: normalizeMobile(values.mobile),
+        accountType
+      } as Parameters<typeof authClient.signUp.email>[0]);
 
       if (error) {
         const message = error.message || "Could not create your account.";
@@ -111,7 +110,14 @@ export function RegisterForm() {
       }
 
       toast.success("Account created successfully.");
-      router.push("/");
+      const returnTo = new URLSearchParams(window.location.search).get("returnTo");
+      router.push(
+        returnTo !== null && returnTo.startsWith("/") && !returnTo.startsWith("//")
+          ? returnTo
+          : accountType === "patient"
+            ? "/patient"
+            : "/sign-in"
+      );
     } catch {
       toast.error("Could not reach the authentication service. Try again.");
     } finally {
@@ -217,7 +223,6 @@ export function RegisterForm() {
         </span>
       </div>
 
-      <GoogleSignUpButton />
     </form>
   );
 }
