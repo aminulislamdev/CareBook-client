@@ -1,6 +1,5 @@
 "use client";
 
-import { ToastContainer } from "react-toastify";
 import { AuthHeader } from "@/components/auth/AuthHeader";
 import { RegisterForm } from "@/components/auth/RegisterForm";
 
@@ -19,8 +18,6 @@ export default function RegisterPage() {
           <RegisterForm />
         </div>
       </main>
-
-      <ToastContainer position="top-center" autoClose={3000} />
     </div>
   );
 }

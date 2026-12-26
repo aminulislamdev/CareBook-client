@@ -1,8 +1,7 @@
 "use client";
 
-import { ToastContainer } from "react-toastify";
 import { AuthHeader } from "@/components/auth/AuthHeader";
-import { SignInForm } from "@/components/auth/sign-in/SignInForm";
+import { SignInForm } from "@/components/auth/SignInForm";
 
 export default function SignInPage() {
   return (
@@ -25,8 +24,6 @@ export default function SignInPage() {
       <footer className="px-4 pb-6 text-center text-xs text-muted-foreground">
         Protected by Better Auth · ForCareBook Bangladesh
       </footer>
-
-      <ToastContainer position="top-center" autoClose={3000} />
     </div>
   );
 }
