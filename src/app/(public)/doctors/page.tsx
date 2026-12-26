@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
-import { DoctorSearch } from "@/components/doctors/DoctorSearch";
+import { DoctorSearch } from "@/components/doctor/DoctorSearch";
 import { PublicShell } from "@/components/layouts/PublicShell";
 
 export const metadata: Metadata = {

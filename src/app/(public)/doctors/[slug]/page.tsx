@@ -1,7 +1,8 @@
+import { API_ORIGIN } from "@/lib/api/origin";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { connection } from "next/server";
-import { DoctorProfileView } from "@/components/doctors/DoctorProfileView";
+import { DoctorProfileView } from "@/components/doctor/DoctorProfileView";
 import { PublicShell } from "@/components/layouts/PublicShell";
 import { addDaysToDhakaDateKey, toDhakaDateKey } from "@/lib/datetime/dhaka";
 import type { AvailabilitySlot, DoctorPublic } from "@/types/api";
@@ -13,7 +14,6 @@ export const metadata: Metadata = {
 
 // The rewrite in next.config.ts only applies to browser requests; server
 // components need the absolute Express origin.
-const API_ORIGIN = process.env.API_URL ?? "http://localhost:8000";
 
 type DoctorProfilePageProps = {
   params: Promise<{ slug: string }>;

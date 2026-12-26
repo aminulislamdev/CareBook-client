@@ -1,7 +1,7 @@
+import { API_ORIGIN } from "@/lib/api/origin";
 import type { ReactNode } from "react";
 import { notFound } from "next/navigation";
 
-const API_ORIGIN = process.env.API_URL ?? "http://localhost:8000";
 
 type DoctorProfileLayoutProps = {
   children: ReactNode;
