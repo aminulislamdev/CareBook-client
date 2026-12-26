@@ -1,12 +1,27 @@
 "use client";
 
-import { BadgeCheck, MapPin, Search, Stethoscope } from "lucide-react";
+import { useState, type FormEvent } from "react";
+import { useRouter } from "next/navigation";
+import { BadgeCheck, Search, Stethoscope } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { TRUST_POINTS } from "@/constants/home";
 
 export function HeroSection() {
+  const router = useRouter();
+  const [query, setQuery] = useState("");
+
+  function onSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const trimmed = query.trim();
+    router.push(
+      trimmed.length > 0
+        ? `/doctors?q=${encodeURIComponent(trimmed)}`
+        : "/doctors"
+    );
+  }
+
   return (
     <section className="border-b bg-background">
       <div className="mx-auto grid w-full max-w-6xl gap-10 px-4 py-12 sm:px-6 lg:grid-cols-2 lg:items-center lg:px-8 lg:py-16">
@@ -26,10 +41,10 @@ export function HeroSection() {
           </p>
 
           <form
-            onSubmit={(event) => event.preventDefault()}
+            onSubmit={onSubmit}
             className="mt-6 rounded-xl border bg-card p-4 shadow-sm"
           >
-            <div className="grid gap-3 md:grid-cols-[1.2fr_1fr_auto] md:items-end">
+            <div className="grid gap-3 md:grid-cols-[1fr_auto] md:items-end">
               <div className="space-y-1.5">
                 <Label htmlFor="hero-specialty" className="text-xs">
                   Doctor or specialty
@@ -41,30 +56,11 @@ export function HeroSection() {
                   />
                   <Input
                     id="hero-specialty"
-                    placeholder="Cardiology, Dr. Farhana..."
+                    placeholder="Cardiology or a doctor's name"
                     className="h-10 pl-9"
+                    value={query}
+                    onChange={(event) => setQuery(event.target.value)}
                   />
-                </div>
-              </div>
-
-              <div className="space-y-1.5">
-                <Label htmlFor="hero-area" className="text-xs">
-                  Area / City
-                </Label>
-                <div className="relative">
-                  <MapPin
-                    className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground"
-                    aria-hidden="true"
-                  />
-                  <select
-                    id="hero-area"
-                    className="h-10 w-full appearance-none rounded-lg border border-input bg-transparent pl-9 pr-2.5 text-sm outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
-                  >
-                    <option>All areas</option>
-                    <option>Dhaka</option>
-                    <option>Chattogram</option>
-                    <option>Sylhet</option>
-                  </select>
                 </div>
               </div>
 

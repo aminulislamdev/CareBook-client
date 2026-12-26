@@ -3,12 +3,25 @@
 import { useState } from "react";
 import Link from "next/link";
 import { Menu, X } from "lucide-react";
+import { AccountMenu } from "@/components/auth/AccountMenu";
+import { useSession } from "@/components/auth/SessionProvider";
 import { Logo } from "@/components/shared/Logo";
 import { Button } from "@/components/ui/button";
 import { NAV_LINKS } from "@/constants/home";
+import { roleHome } from "@/lib/auth/roles";
+
+function AuthNavSkeleton() {
+  return (
+    <div className="flex items-center gap-2" aria-hidden="true">
+      <div className="h-9 w-16 animate-pulse rounded-md bg-[var(--color-bg-subtle)]" />
+      <div className="h-9 w-20 animate-pulse rounded-md bg-[var(--color-bg-subtle)]" />
+    </div>
+  );
+}
 
 export function Navbar() {
   const [open, setOpen] = useState(false);
+  const { session } = useSession();
 
   return (
     <header className="sticky top-0 z-50 border-b bg-background/95 backdrop-blur">
@@ -27,24 +40,40 @@ export function Navbar() {
           ))}
         </nav>
 
-        <div className="hidden items-center gap-2 md:flex">
-          <Button asChild variant="ghost">
-            <Link href="/sign-in">Sign in</Link>
-          </Button>
-          <Button asChild>
-            <Link href="/register">Register</Link>
-          </Button>
+        <div className="hidden min-w-40 items-center justify-end gap-2 md:flex">
+          {session === undefined ? (
+            <AuthNavSkeleton />
+          ) : session === null ? (
+            <>
+              <Button asChild variant="ghost">
+                <Link href="/sign-in">Sign in</Link>
+              </Button>
+              <Button asChild>
+                <Link href="/register">Register</Link>
+              </Button>
+            </>
+          ) : (
+            <>
+              <Button asChild variant="ghost">
+                <Link href={roleHome(session.role)}>Dashboard</Link>
+              </Button>
+              <AccountMenu />
+            </>
+          )}
         </div>
 
-        <button
-          type="button"
-          onClick={() => setOpen((current) => !current)}
-          aria-label={open ? "Close menu" : "Open menu"}
-          aria-expanded={open}
-          className="inline-flex size-10 items-center justify-center rounded-lg border text-muted-foreground md:hidden"
-        >
-          {open ? <X className="size-5" /> : <Menu className="size-5" />}
-        </button>
+        <div className="flex items-center gap-2 md:hidden">
+          {session !== undefined && session !== null ? <AccountMenu /> : null}
+          <button
+            type="button"
+            onClick={() => setOpen((current) => !current)}
+            aria-label={open ? "Close menu" : "Open menu"}
+            aria-expanded={open}
+            className="inline-flex size-10 items-center justify-center rounded-lg border text-muted-foreground"
+          >
+            {open ? <X className="size-5" /> : <Menu className="size-5" />}
+          </button>
+        </div>
       </div>
 
       {open ? (
@@ -61,14 +90,41 @@ export function Navbar() {
               </Link>
             ))}
           </nav>
-          <div className="mt-2 flex gap-2">
-            <Button asChild variant="outline" className="flex-1">
-              <Link href="/sign-in">Sign in</Link>
-            </Button>
-            <Button asChild className="flex-1">
-              <Link href="/register">Register</Link>
-            </Button>
-          </div>
+
+          {session === undefined ? (
+            <div className="mt-2 flex gap-2">
+              <AuthNavSkeleton />
+            </div>
+          ) : session === null ? (
+            <div className="mt-2 flex gap-2">
+              <Button asChild variant="outline" className="flex-1">
+                <Link href="/sign-in" onClick={() => setOpen(false)}>
+                  Sign in
+                </Link>
+              </Button>
+              <Button asChild className="flex-1">
+                <Link href="/register" onClick={() => setOpen(false)}>
+                  Register
+                </Link>
+              </Button>
+            </div>
+          ) : (
+            <div className="mt-2 grid gap-1" onClick={() => setOpen(false)}>
+              <Link
+                href={roleHome(session.role)}
+                className="flex min-h-11 items-center rounded-md px-2 text-sm font-medium hover:bg-muted"
+              >
+                Dashboard
+              </Link>
+              <Link
+                href="/account"
+                className="flex min-h-11 items-center rounded-md px-2 text-sm text-muted-foreground hover:bg-muted"
+              >
+                Account settings
+              </Link>
+              <AccountMenu variant="menu" />
+            </div>
+          )}
         </div>
       ) : null}
     </header>
