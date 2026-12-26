@@ -169,7 +169,7 @@ export function BookingReviewView({
           ? doctor.clinics[0].id
           : undefined;
 
-      await apiRequest<{ data: unknown }>("/appointments", {
+      const result = await apiRequest<{ data: { id: string } }>("/appointments", {
         method: "POST",
         headers: { "Idempotency-Key": idempotencyKey },
         body: {
@@ -181,7 +181,9 @@ export function BookingReviewView({
         }
       });
 
-      router.push(`/patient/book/${encodeURIComponent(slotKey)}/review`);
+      router.push(
+        `/patient/book/${encodeURIComponent(slotKey)}/review?appointmentId=${encodeURIComponent(result.data.id)}`
+      );
     } catch (error) {
       if (error instanceof ApiError) {
         const { status, code } = error.problem;
@@ -381,7 +383,7 @@ export function BookingReviewView({
           <Button type="button" variant="outline" onClick={closeDialog}>
             Close
           </Button>
-          <Button type="button" onClick={() => router.push("/patient")}>
+          <Button type="button" onClick={() => router.push("/patient/appointments")}>
             View my appointments
           </Button>
         </Dialog>

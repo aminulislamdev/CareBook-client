@@ -1,9 +1,10 @@
+import { API_ORIGIN } from "@/lib/api/origin";
 import type { Metadata } from "next";
 import { headers } from "next/headers";
 import { notFound, redirect } from "next/navigation";
 import { connection } from "next/server";
 import Link from "next/link";
-import { BookingReviewView } from "@/components/appointments/BookingReviewView";
+import { BookingReviewView } from "@/components/patient/BookingReviewView";
 import { Button } from "@/components/ui/button";
 import { FocusedFlowShell } from "@/components/layouts/FocusedFlowShell";
 import type { DoctorPublic, SessionUser } from "@/types/api";
@@ -13,7 +14,6 @@ export const metadata: Metadata = {
   description: "Review your selected appointment time before confirming."
 };
 
-const API_ORIGIN = process.env.API_URL ?? "http://localhost:8000";
 const OBJECT_ID = /^[0-9a-fA-F]{24}$/;
 const ISO_DATETIME = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:Z|[+-]\d{2}:\d{2})$/;
 
