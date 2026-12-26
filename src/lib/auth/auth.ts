@@ -1,3 +1,4 @@
+import { API_ORIGIN } from "@/lib/api/origin";
 import { NextResponse, type NextRequest } from "next/server";
 
 /**
@@ -7,7 +8,6 @@ import { NextResponse, type NextRequest } from "next/server";
  * /api/auth/* to it so the session cookie stays first-party on the web origin.
  * API_URL must be the Express origin, e.g. http://localhost:8000.
  */
-const API_ORIGIN = process.env.API_URL ?? "http://localhost:8000";
 
 const HOP_BY_HOP_HEADERS = new Set([
   "connection",
