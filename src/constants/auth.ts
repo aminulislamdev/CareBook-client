@@ -1,10 +1,4 @@
-import type { AccountType, RegisterFormValues } from "@/types/auth";
-
-export const ACCOUNT_TYPES: ReadonlyArray<{ value: AccountType; label: string }> = [
-  { value: "patient", label: "Patient" },
-  { value: "doctor", label: "Doctor" },
-  { value: "clinic", label: "Clinic" }
-];
+import type { RegisterFormValues } from "@/types/auth";
 
 export const PASSWORD_MIN_LENGTH = 8;
 

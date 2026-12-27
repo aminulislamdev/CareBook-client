@@ -47,3 +47,17 @@ test("sign-in form honors returnTo", () => {
   const source = readFileSync("src/components/auth/SignInForm.tsx", "utf8");
   assert.ok(source.includes("get(\"returnTo\")"));
 });
+
+test("patient registration sends normalized phone and never sends accountType", () => {
+  const source = readFileSync("src/components/auth/RegisterForm.tsx", "utf8");
+  assert.ok(source.includes("phone: normalizeMobile(values.mobile)"));
+  assert.equal(source.includes("accountType"), false);
+  assert.equal(source.includes("AccountTypeSelector"), false);
+  assert.ok(source.includes("Create Patient Account"));
+});
+
+test("admin provisioning form collects the required mobile number", () => {
+  const source = readFileSync("src/app/(admin)/admin/users/page.tsx", "utf8");
+  assert.ok(source.includes("phone: phone.trim()"));
+  assert.ok(source.includes("id=\"provisionPhone\""));
+});

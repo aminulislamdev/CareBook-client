@@ -1,11 +1,11 @@
-import { API_ORIGIN } from "@/lib/api/origin";
 import { headers } from "next/headers";
+import { API_ORIGIN } from "@/lib/api/origin";
 import type { NavSession, SessionUser } from "@/types/api";
 
-
 /**
- * Resolves the current browser session on the server. Any failure is treated
- * as a guest session so a public page never crashes on auth trouble.
+ * Resolves the current browser session on the server using /api/v1/auth/me.
+ * Any failure is treated as a guest session so public pages never crash on
+ * auth trouble. Email is deliberately not included (Path A identity).
  */
 export async function getNavSession(): Promise<NavSession | null> {
   try {
@@ -24,25 +24,12 @@ export async function getNavSession(): Promise<NavSession | null> {
 
     const { data: user } = (await meResponse.json()) as { data: SessionUser };
 
-    let displayName = "Account";
-    let email: string | null = null;
-    try {
-      const sessionResponse = await fetch(`${API_ORIGIN}/api/auth/get-session`, {
-        cache: "no-store",
-        headers: { cookie }
-      });
-      if (sessionResponse.ok) {
-        const payload = (await sessionResponse.json()) as {
-          user?: { name?: string; email?: string };
-        };
-        displayName = payload.user?.name ?? displayName;
-        email = payload.user?.email ?? null;
-      }
-    } catch {
-      // Name and email are optional for the nav.
-    }
-
-    return { id: user.id, role: user.role, displayName, email };
+    return {
+      id: user.id,
+      role: user.role,
+      displayName: user.name ?? "Account",
+      phone: user.phone
+    };
   } catch {
     return null;
   }

@@ -37,6 +37,8 @@ export type DoctorSummary = {
 
 export type SessionUser = {
   id: string;
+  name: string | null;
+  phone: string | null;
   role: "patient" | "doctor" | "clinic" | "admin";
   status: string;
   clinicId: string | null;
@@ -48,7 +50,7 @@ export type NavSession = {
   id: string;
   role: SessionUser["role"];
   displayName: string;
-  email: string | null;
+  phone: string | null;
 };
 
 export type Qualification = {

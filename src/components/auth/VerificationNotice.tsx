@@ -5,8 +5,9 @@ export function VerificationNotice() {
     <div className="flex gap-3 rounded-lg border bg-muted/50 p-3 text-xs leading-relaxed text-muted-foreground">
       <Info className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
       <p>
-        <span className="font-medium text-foreground">Registering as a Doctor or Clinic?</span>{" "}
-        Account creation comes first. BMDC or facility verification is completed inside your dashboard.
+        Self-registration creates a <span className="font-medium text-foreground">Patient</span>{" "}
+        account with your Bangladesh mobile number. Doctor and clinic accounts are provisioned by
+        the platform administrator.
       </p>
     </div>
   );

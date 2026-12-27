@@ -1,5 +1,3 @@
-export type AccountType = "patient" | "doctor" | "clinic";
-
 export type RegisterFormValues = {
   fullName: string;
   mobile: string;

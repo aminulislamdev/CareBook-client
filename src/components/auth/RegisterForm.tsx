@@ -3,19 +3,14 @@
 import { useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "react-toastify";
-import { AccountTypeSelector } from "@/components/auth/AccountTypeSelector";
 import { VerificationNotice } from "@/components/auth/VerificationNotice";
 import { PasswordInput } from "@/components/shared/PasswordInput";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import {
-  ACCOUNT_TYPES,
-  INITIAL_REGISTER_VALUES,
-  PASSWORD_MIN_LENGTH
-} from "@/constants/auth";
+import { INITIAL_REGISTER_VALUES, PASSWORD_MIN_LENGTH } from "@/constants/auth";
 import { authClient } from "@/lib/auth/auth-client";
-import type { AccountType, RegisterFormErrors, RegisterFormValues } from "@/types/auth";
+import type { RegisterFormErrors, RegisterFormValues } from "@/types/auth";
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const BD_MOBILE_PATTERN = /^(?:\+880|0)1[3-9]\d{8}$/;
@@ -62,7 +57,6 @@ function FieldError({ id, message }: { id: string; message?: string }) {
 export function RegisterForm() {
   const [values, setValues] = useState<RegisterFormValues>(INITIAL_REGISTER_VALUES);
   const [errors, setErrors] = useState<RegisterFormErrors>({});
-  const [accountType, setAccountType] = useState<AccountType>("patient");
   const [isSubmitting, setIsSubmitting] = useState(false);
   const router = useRouter();
 
@@ -93,16 +87,17 @@ export function RegisterForm() {
         email: values.email.trim(),
         password: values.password,
         name: values.fullName.trim(),
-        phone: normalizeMobile(values.mobile),
-        accountType
+        phone: normalizeMobile(values.mobile)
       } as Parameters<typeof authClient.signUp.email>[0]);
 
       if (error) {
         const message = error.message || "Could not create your account.";
-        if (/already exists/i.test(message)) {
+        if (/already exists|mobile number|phone/i.test(message)) {
           setErrors((current) => ({
             ...current,
-            email: "An account with this email already exists."
+            ...(/mobile number|phone/i.test(message)
+              ? { mobile: "This mobile number is already linked to an account." }
+              : { email: "An account with this email already exists." })
           }));
         }
         toast.error(message);
@@ -114,9 +109,7 @@ export function RegisterForm() {
       router.push(
         returnTo !== null && returnTo.startsWith("/") && !returnTo.startsWith("//")
           ? returnTo
-          : accountType === "patient"
-            ? "/patient"
-            : "/sign-in"
+          : "/patient"
       );
     } catch {
       toast.error("Could not reach the authentication service. Try again.");
@@ -125,13 +118,8 @@ export function RegisterForm() {
     }
   }
 
-  const accountLabel =
-    ACCOUNT_TYPES.find((type) => type.value === accountType)?.label ?? "Patient";
-
   return (
     <form onSubmit={handleSubmit} noValidate className="space-y-5">
-      <AccountTypeSelector value={accountType} onChange={setAccountType} disabled={isSubmitting} />
-
       <div className="space-y-2">
         <Label htmlFor="fullName">Full name</Label>
         <Input
@@ -213,7 +201,7 @@ export function RegisterForm() {
         className="h-11 w-full text-sm font-semibold"
         disabled={isSubmitting}
       >
-        {isSubmitting ? "Creating account..." : `Create ${accountLabel} Account`}
+        {isSubmitting ? "Creating account..." : "Create Patient Account"}
       </Button>
 
       <div className="relative text-center">

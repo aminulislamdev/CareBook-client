@@ -35,6 +35,7 @@ export default function AdminUsersPage() {
 
   const [identifier, setIdentifier] = useState("");
   const [name, setName] = useState("");
+  const [phone, setPhone] = useState("");
   const [role, setRole] = useState("doctor");
   const [provisioning, setProvisioning] = useState(false);
 
@@ -64,10 +65,11 @@ export default function AdminUsersPage() {
     try {
       await apiRequest("/admin/users", {
         method: "POST",
-        body: { identifier: identifier.trim(), name: name.trim(), role }
+        body: { identifier: identifier.trim(), name: name.trim(), phone: phone.trim(), role }
       });
       setIdentifier("");
       setName("");
+      setPhone("");
       setNotice("Account provisioned. The user can sign in with the credentials shared by the administrator.");
       await load();
     } catch (caught) {
@@ -117,7 +119,7 @@ export default function AdminUsersPage() {
             <CardTitle className="text-base">Provision doctor, clinic or admin account</CardTitle>
           </CardHeader>
           <CardContent>
-            <form onSubmit={provision} className="grid gap-3 sm:grid-cols-4">
+            <form onSubmit={provision} className="grid gap-3 sm:grid-cols-5">
               <div className="space-y-2">
                 <Label htmlFor="identifier">Email identifier</Label>
                 <Input id="identifier" type="email" required value={identifier} onChange={(e) => setIdentifier(e.target.value)} />
@@ -125,6 +127,17 @@ export default function AdminUsersPage() {
               <div className="space-y-2">
                 <Label htmlFor="name">Full name</Label>
                 <Input id="name" required minLength={2} value={name} onChange={(e) => setName(e.target.value)} />
+              </div>
+              <div className="space-y-2">
+                <Label htmlFor="provisionPhone">Mobile number</Label>
+                <Input
+                  id="provisionPhone"
+                  required
+                  pattern="^(\+880|0)1[3-9][0-9]{8}$"
+                  placeholder="+8801XXXXXXXXX"
+                  value={phone}
+                  onChange={(e) => setPhone(e.target.value)}
+                />
               </div>
               <div className="space-y-2">
                 <Label htmlFor="provisionRole">Role</Label>
