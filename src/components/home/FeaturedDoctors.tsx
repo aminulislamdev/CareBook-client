@@ -29,9 +29,7 @@ export function FeaturedDoctors({ items }: { items: DoctorSummary[] }) {
         ) : (
           <div className="mt-6 grid gap-4 md:grid-cols-2 lg:grid-cols-3">
             {items.map((doctor) => {
-              const specialtyLabel = doctor.specialties
-                .map((specialty) => (typeof specialty === "string" ? specialty : specialty.name))
-                .join(", ");
+              const specialtyLabel = doctor.specialties.join(", ");
               const clinicLabel = doctor.clinics.map((clinic) => clinic.name).join(", ");
 
               return (
