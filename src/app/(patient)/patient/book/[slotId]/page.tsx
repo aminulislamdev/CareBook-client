@@ -7,7 +7,8 @@ import Link from "next/link";
 import { BookingReviewView } from "@/components/patient/BookingReviewView";
 import { Button } from "@/components/ui/button";
 import { FocusedFlowShell } from "@/components/layouts/FocusedFlowShell";
-import type { DoctorPublic, SessionUser } from "@/types/api";
+import { toDhakaDateKey } from "@/lib/datetime/dhaka";
+import type { AvailabilitySlot, DoctorPublic, SessionUser } from "@/types/api";
 
 export const metadata: Metadata = {
   title: "Review appointment — ForCareBook",
@@ -107,6 +108,28 @@ export default async function BookingReviewPage({ params }: BookingPageProps) {
 
   const { data: doctor } = (await response.json()) as { data: DoctorPublic };
 
+  const dateKey = toDhakaDateKey(startAt);
+  const availabilityResponse = await fetch(
+    `${API_ORIGIN}/api/v1/doctors/${encodeURIComponent(doctorId)}/availability?from=${dateKey}&to=${dateKey}`,
+    { cache: "no-store" }
+  );
+
+  if (availabilityResponse.status === 400 || availabilityResponse.status === 404) {
+    notFound();
+  }
+  if (!availabilityResponse.ok) {
+    throw new Error(`Availability lookup failed with status ${availabilityResponse.status}`);
+  }
+
+  const { data: slots } = (await availabilityResponse.json()) as { data: AvailabilitySlot[] };
+  const selectedSlot = slots.find(
+    (slot) => slot.startAt === new Date(startAt).toISOString() && slot.endAt === new Date(endAt).toISOString()
+  );
+
+  if (selectedSlot === undefined) {
+    notFound();
+  }
+
   return (
     <FocusedFlowShell title="Book appointment" backHref={`/doctors/${doctorId}`}>
       <BookingReviewView
@@ -115,6 +138,7 @@ export default async function BookingReviewPage({ params }: BookingPageProps) {
         startAt={startAt}
         endAt={endAt}
         slotKey={slotKey}
+        bookingMode={selectedSlot.bookingMode}
       />
     </FocusedFlowShell>
   );
