@@ -20,12 +20,6 @@ function getInitials(name: string): string {
     .join("");
 }
 
-function getSpecialtyNames(doctor: DoctorSummary): string[] {
-  return doctor.specialties.map((specialty) =>
-    typeof specialty === "string" ? specialty : specialty.name
-  );
-}
-
 function getCta(role: SessionUser["role"] | null, doctorId: string) {
   if (role === "patient") {
     return { label: "Book appointment", href: `/doctors/${doctorId}` };
@@ -63,16 +57,18 @@ export function DoctorCard({ doctor, role }: DoctorCardProps) {
         <div className="min-w-0 flex-1">
           <h3 className="text-base font-semibold leading-6">{doctor.displayName}</h3>
 
-          <p
-            className="mt-0.5 inline-flex items-center gap-1 text-[11px] font-medium text-[var(--color-brand-700)]"
-            title="Credentials reviewed by ForCareBook"
-          >
-            <BadgeCheck className="size-3.5" aria-hidden="true" />
-            Verified
-          </p>
+          {doctor.verified ? (
+            <p
+              className="mt-0.5 inline-flex items-center gap-1 text-[11px] font-medium text-[var(--color-brand-700)]"
+              title="Credentials reviewed by ForCareBook"
+            >
+              <BadgeCheck className="size-3.5" aria-hidden="true" />
+              Verified
+            </p>
+          ) : null}
 
           <p className="mt-1 text-sm text-muted-foreground">
-            {getSpecialtyNames(doctor).join(", ") || "General practice"}
+            {doctor.specialties.join(", ") || "General practice"}
           </p>
         </div>
       </div>
