@@ -105,7 +105,7 @@ export function AccountMenu({ variant = "avatar" }: { variant?: "avatar" | "menu
           <DialogTitle>
             {session.displayName} · {roleLabel(session.role)}
           </DialogTitle>
-          <DialogDescription>{session.email ?? "No email on file"}</DialogDescription>
+          <DialogDescription>{session.phone ?? "No mobile number on file"}</DialogDescription>
         </DialogHeader>
 
         <Separator.Root className="my-2 h-px w-full bg-border" />
