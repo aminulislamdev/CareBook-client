@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import Link from "next/link";
-import { CalendarDays, ClipboardList, LayoutDashboard, UserRound, ShieldCheck } from "lucide-react";
+import { Building2, CalendarDays, ClipboardList, LayoutDashboard, UserRound, ShieldCheck } from "lucide-react";
 import { Navbar } from "@/components/home/Navbar";
 import { Footer } from "@/components/home/Footer";
 
@@ -9,6 +9,7 @@ const ITEMS = [
   { href: "/doctor/requests", label: "Requests", icon: ClipboardList },
   { href: "/doctor/appointments", label: "Appointments", icon: CalendarDays },
   { href: "/doctor/availability", label: "Availability", icon: CalendarDays },
+  { href: "/doctor/associations", label: "Clinic invitations", icon: Building2 },
   { href: "/doctor/profile", label: "Profile", icon: UserRound },
   { href: "/doctor/verification", label: "Verification", icon: ShieldCheck }
 ];
