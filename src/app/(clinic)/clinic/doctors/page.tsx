@@ -112,7 +112,7 @@ export default function ClinicDoctorsPage() {
                   <li key={doctor.membershipId} className="flex flex-wrap items-center justify-between gap-3 py-3">
                     <span>
                       <strong>{doctor.displayName}</strong> · verification: {doctor.verificationStatus} ·{" "}
-                      {doctor.status}
+                      {doctor.status === "invited" ? "Awaiting doctor acceptance" : doctor.status}
                     </span>
                     {doctor.status !== "revoked" ? (
                       <Button
