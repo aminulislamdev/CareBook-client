@@ -144,18 +144,19 @@ export function DoctorProfileView({
                   {doctor.displayName}
                 </h1>
 
-                <p
-                  className="mt-1 inline-flex items-center gap-1 text-xs font-medium text-[var(--color-brand-700)]"
-                  title="Credentials reviewed by ForCareBook"
-                >
-                  <BadgeCheck className="size-4" aria-hidden="true" />
-                  Verified
-                  <span className="sr-only">Credentials reviewed by ForCareBook</span>
-                </p>
+                {doctor.verified ? (
+                  <p
+                    className="mt-1 inline-flex items-center gap-1 text-xs font-medium text-[var(--color-brand-700)]"
+                    title="Credentials reviewed by ForCareBook"
+                  >
+                    <BadgeCheck className="size-4" aria-hidden="true" />
+                    Verified
+                    <span className="sr-only">Credentials reviewed by ForCareBook</span>
+                  </p>
+                ) : null}
 
                 <p className="mt-2 text-sm text-[var(--color-text-secondary)]">
-                  {doctor.specialties.map((specialty) => specialty.name).join(", ") ||
-                    "General practice"}
+                  {doctor.specialties.join(", ") || "General practice"}
                 </p>
 
                 {qualificationSummary(doctor) !== "" ? (
