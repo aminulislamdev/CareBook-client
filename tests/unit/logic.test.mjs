@@ -61,3 +61,22 @@ test("admin provisioning form collects the required mobile number", () => {
   assert.ok(source.includes("phone: phone.trim()"));
   assert.ok(source.includes("id=\"provisionPhone\""));
 });
+
+test("discovery UI consumes spec-aligned string specialties and verified flag", () => {
+  const types = readFileSync("src/types/api.ts", "utf8");
+  const card = readFileSync("src/components/doctor/DoctorCard.tsx", "utf8");
+  const profile = readFileSync("src/components/doctor/DoctorProfileView.tsx", "utf8");
+  assert.ok(types.includes("verified: boolean;"));
+  assert.ok(types.includes("specialties: string[];"));
+  assert.ok(card.includes("doctor.verified"));
+  assert.ok(profile.includes("doctor.specialties.join"));
+});
+
+test("doctor association acceptance UI uses real API endpoints", () => {
+  const page = readFileSync("src/app/(doctor)/doctor/associations/page.tsx", "utf8");
+  assert.ok(page.includes('"/doctors/me/associations"'));
+  assert.ok(page.includes("/doctors/me/associations/${membershipId}/decision"));
+  assert.ok(page.includes("body: { decision }"));
+  assert.ok(page.includes('decision === "accept"'));
+  assert.ok(page.includes('"decline"'));
+});
