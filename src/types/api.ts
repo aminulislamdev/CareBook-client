@@ -21,17 +21,11 @@ export type ClinicSummary = {
   city?: string;
 };
 
-/**
- * The documented DoctorSummary schema says specialties are strings, while the
- * current API returns specialty objects. Both are accepted here until the
- * contract is reconciled.
- */
-export type DoctorSpecialty = string | { specialtyId: string; name: string; isPrimary: boolean };
-
 export type DoctorSummary = {
   id: string;
   displayName: string;
-  specialties: DoctorSpecialty[];
+  verified: boolean;
+  specialties: string[];
   clinics: Array<{ id: string; name: string; slug?: string; city?: string }>;
 };
 
@@ -78,11 +72,11 @@ export type IndependentPractice = {
 export type DoctorPublic = {
   id: string;
   displayName: string;
+  verified: boolean;
   bio: string | null;
   qualifications: Qualification[];
   independentPractice: IndependentPractice | null;
-  bookingMode: "instant" | "approval";
-  specialties: Array<{ specialtyId: string; name: string; isPrimary: boolean }>;
+  specialties: string[];
   clinics: Array<{ id: string; name: string; slug: string; city: string }>;
 };
 
