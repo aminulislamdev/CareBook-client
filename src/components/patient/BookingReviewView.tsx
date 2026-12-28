@@ -26,6 +26,7 @@ export type BookingReviewViewProps = {
   startAt: string;
   endAt: string;
   slotKey: string;
+  bookingMode: "instant" | "approval";
 };
 
 type DialogState =
@@ -131,7 +132,8 @@ export function BookingReviewView({
   doctorId,
   startAt,
   endAt,
-  slotKey
+  slotKey,
+  bookingMode
 }: BookingReviewViewProps) {
   const router = useRouter();
   const headingRef = useRef<HTMLHeadingElement>(null);
@@ -263,8 +265,7 @@ export function BookingReviewView({
               <div className="min-w-0">
                 <p className="text-lg font-semibold">{doctor.displayName}</p>
                 <p className="mt-0.5 text-sm text-[var(--color-text-secondary)]">
-                  {doctor.specialties.map((specialty) => specialty.name).join(", ") ||
-                    "General practice"}
+                  {doctor.specialties.join(", ") || "General practice"}
                 </p>
                 <p className="mt-2 flex items-center gap-2 text-sm text-muted-foreground">
                   <Building2 className="size-4 shrink-0" aria-hidden="true" />
@@ -293,7 +294,7 @@ export function BookingReviewView({
             </p>
             <p className="mt-4 inline-flex items-center gap-2 rounded-md bg-[var(--color-brand-50)] px-2.5 py-1.5 text-xs font-medium text-[var(--color-brand-700)]">
               <CheckCircle2 className="size-3.5" aria-hidden="true" />
-              {doctor.bookingMode === "instant" ? "Instant booking" : "Requires approval"}
+              {bookingMode === "instant" ? "Instant booking" : "Requires approval"}
             </p>
           </section>
 
